@@ -6,7 +6,6 @@ import 'package:onneai_app/controllers/bottom_nav_controller.dart';
 import 'package:onneai_app/controllers/chat_controller.dart';
 import 'package:onneai_app/controllers/color_controller.dart';
 import 'package:onneai_app/controllers/home_controller.dart';
-import 'package:onneai_app/controllers/in_app_purchase_controller2.dart';
 import 'package:onneai_app/controllers/inapp_purchase_controller.dart';
 import 'package:onneai_app/controllers/life_cycle_controller.dart';
 import 'package:onneai_app/controllers/login_controller.dart';
@@ -94,10 +93,6 @@ class NetworkBinding extends Bindings {
     );
     Get.lazyPut<ReportController>(
       () => ReportController(),
-      fenix: true,
-    );
-    Get.lazyPut<InAppPurchaseController2>(
-      () => InAppPurchaseController2(),
       fenix: true,
     );
   }
