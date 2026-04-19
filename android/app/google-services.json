@@ -1,0 +1,97 @@
+{
+  "project_info": {
+    "project_number": "496903088064",
+    "firebase_url": "https://onni-6448a.firebaseio.com",
+    "project_id": "onni-6448a",
+    "storage_bucket": "onni-6448a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:496903088064:android:a62ab252362c73bc958a25",
+        "android_client_info": {
+          "package_name": "com.onne.ai"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "496903088064-pcnifopbo12ma9qjqmnmlmt01mudo2n5.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.onne.ai",
+            "certificate_hash": "e59b55c84ea1ae8e142f0790ec955f8e37831e87"
+          }
+        },
+        {
+          "client_id": "496903088064-f3j4ckuk0e4fsp8a9gku1kui389or146.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDk012niYFzCj2A1FFhLST1e_2Fxbb7W1U"
+        },
+        {
+          "current_key": "AIzaSyAx4LGtYnYLR4YFFCrWNCMHK1nD_v9lzz4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "496903088064-f3j4ckuk0e4fsp8a9gku1kui389or146.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "496903088064-gljb3vv7j81mp6730255gumo80cq94f7.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.innovationstage.onni"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:496903088064:android:55bffabd096cb5f4958a25",
+        "android_client_info": {
+          "package_name": "com.onneai.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "496903088064-f3j4ckuk0e4fsp8a9gku1kui389or146.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDk012niYFzCj2A1FFhLST1e_2Fxbb7W1U"
+        },
+        {
+          "current_key": "AIzaSyAx4LGtYnYLR4YFFCrWNCMHK1nD_v9lzz4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "496903088064-f3j4ckuk0e4fsp8a9gku1kui389or146.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "496903088064-gljb3vv7j81mp6730255gumo80cq94f7.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.innovationstage.onni"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

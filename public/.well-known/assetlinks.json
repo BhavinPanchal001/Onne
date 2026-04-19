@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.onneai.app",
+      "sha256_cert_fingerprints": [
+        "2E:86:56:38:EC:A1:F1:B0:70:6A:81:08:7F:00:FB:53:A2:71:01:C9:6B:47:B7:47:4D:BC:1F:E4:97:A2:6F:C1"
+      ]
+    }
+  }
+]
