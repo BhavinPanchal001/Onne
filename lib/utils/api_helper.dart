@@ -179,6 +179,25 @@ class APIHelper {
 
   Future<dynamic> getInAppPurchaseDataForIos(bool isSandBox, String receiptData, String appleSecret) async {
     try {
+      // Guard against an unconfigured build. `global.appleSecret` is now fed
+      // by `--dart-define=APPLE_SHARED_SECRET=...`; if the build pipeline
+      // forgot to supply it, we would otherwise POST `"password": ""` to
+      // Apple and get a generic rejection that looks like a legitimate
+      // receipt failure. Fail loudly instead so QA notices at purchase time
+      // and the caller can surface a "Configuration error" message to the
+      // user instead of an opaque "Your subscription could not be verified".
+      if (appleSecret.isEmpty) {
+        log('getInAppPurchaseDataForIos: APPLE_SHARED_SECRET is not '
+            'configured. Rebuild with '
+            '--dart-define=APPLE_SHARED_SECRET=<value-from-app-store-connect> '
+            'before validating iOS receipts.');
+        return APIResult<InAppPurchaseResponseIOS>(
+          errorId: -1,
+          errorMessage: 'APPLE_SHARED_SECRET is not configured for this build.',
+          data: null,
+        );
+      }
+
       var response = await http.post(
           Uri.parse(isSandBox
               ? "https://sandbox.itunes.apple.com/verifyReceipt"
@@ -196,7 +215,7 @@ class APIHelper {
       }
       return getAPIResult(response, data);
     } catch (e) {
-      print('Exception - getNowInsights(): $e');
+      print('Exception - getInAppPurchaseDataForIos(): $e');
     }
   }
 
