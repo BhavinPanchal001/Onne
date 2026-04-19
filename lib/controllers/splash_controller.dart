@@ -12,7 +12,6 @@ import 'package:location/location.dart' as lc;
 import 'package:onneai_app/controllers/chat_controller.dart';
 import 'package:onneai_app/controllers/color_controller.dart';
 import 'package:onneai_app/controllers/home_controller.dart';
-import 'package:onneai_app/controllers/in_app_purchase_controller2.dart';
 import 'package:onneai_app/controllers/inapp_purchase_controller.dart';
 import 'package:onneai_app/controllers/login_controller.dart';
 import 'package:onneai_app/controllers/match_controller.dart';
@@ -44,7 +43,6 @@ class SplashController extends GetxController {
   ReportController reportController = Get.put(ReportController());
 
   InAppPurchaseController inAppPurchaseController = Get.put(InAppPurchaseController());
-  InAppPurchaseController2 inAppPurchaseController2 = Get.put(InAppPurchaseController2());
   // List<String> bottomNavData = ["ONNI_NOW", "ONNI_MATCH", "ONNI_MEET", "CHAT", "USER_PROFILE"];
   // List<String> bottomNavData = [
   //   "ONNI_NOW",

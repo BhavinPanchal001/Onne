@@ -211,19 +211,20 @@ String formatDateByLocale(DateTime date, BuildContext context) {
 }
 
 double commonPadding = 25;
-Future<File> imageService(ImageSource imageSource) async {
-  File? imageFile;
+Future<File?> imageService(ImageSource imageSource) async {
   try {
     final ImagePicker picker = ImagePicker();
     XFile? selectedImage = await picker.pickImage(source: imageSource);
     if (selectedImage != null) {
-      imageFile = File(selectedImage.path);
+      return File(selectedImage.path);
     }
-    imageFile;
   } catch (e) {
     print("Exception - businessRule.dart - _openGallery() ${e.toString()}");
   }
-  return imageFile!;
+  // The user cancelled the picker, or the picker threw. Callers must
+  // treat a null result as "no image selected" instead of assuming a
+  // valid File — the previous `return imageFile!` crashed on cancel.
+  return null;
 }
 
 // Future<String> openCamera(bool isProfile) async {
@@ -288,11 +289,11 @@ Future<Uint8List?> prepareImage(int callingId) async {
   try {
     Get.back();
     await getCameraPermission();
-    File imageFile = await imageService((callingId == 1) ? ImageSource.gallery : ImageSource.camera);
+    final File? imageFile = await imageService((callingId == 1) ? ImageSource.gallery : ImageSource.camera);
+    if (imageFile == null) {
+      return null;
+    }
     Uint8List imageBytes = await imageFile.readAsBytes();
-    // ignore: unnecessary_null_comparison
-    // double? size = (imageFile.lengthSync() / 1024);
-    // print("Image size before compressed and cropped : ${size.toString()}");
     if (imageFile != null) {
       // Step 2: Display the cropping UI
       // Uint8List? croppedImage = await showDialog(
