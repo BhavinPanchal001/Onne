@@ -45,9 +45,9 @@ class APIHelper {
 
   Future<dynamic> logIn(String userName, String password) async {
     try {
-      log("API Called => https://onniaccountsservicestage.azurewebsites.net/api/tokens/loginAsync:pass" +
-          userName +
-          password);
+      // Do NOT log `userName` or `password`. This call previously wrote the
+      // full credential pair into the device log on every login attempt.
+      log("API Called => POST /api/Tokens/LoginAsync");
       var response = await http.post(
         // Uri.parse("https://onniaccountsservicestage.azurewebsites.net/api/tokens/loginAsync"),
         Uri.parse("https://onniapi.azurewebsites.net/api/Tokens/LoginAsync"),
@@ -72,12 +72,8 @@ class APIHelper {
 
   Future<dynamic> resetPassword(String userName, String password, String token) async {
     try {
-      log("API Called => https://onniaccountsservicestage.azurewebsites.net/api/Accounts/ResetPasswordAsync" +
-          userName +
-          password +
-          token +
-          " " +
-          json.encode({"userName": userName, "newPassword": password, "authorizationCode": token}));
+      // Do NOT log `userName`, `password`, or the one-time reset token.
+      log("API Called => POST /api/Accounts/ResetPasswordAsync");
       var response = await http.post(
         // Uri.parse("https://onniaccountsservicestage.azurewebsites.net/api/Accounts/ResetPasswordAsync"),
         Uri.parse("https://onniapi.azurewebsites.net/api/Accounts/ResetPasswordAsync"),

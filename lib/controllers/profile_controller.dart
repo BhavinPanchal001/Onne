@@ -28,6 +28,7 @@ import 'package:onneai_app/theme/native_theme.dart';
 import 'package:onneai_app/utils/api_helper.dart';
 import 'package:onneai_app/utils/global.dart' as global;
 import 'package:onneai_app/utils/global.dart';
+import 'package:onneai_app/utils/secure_storage.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 class ProfileController extends GetxController {
@@ -661,6 +662,7 @@ class ProfileController extends GetxController {
               Get.find<LoginController>().cPassword.text = "";
               Get.find<LoginController>().update();
               global.sp!.remove("currentUser");
+              await SecureTokenStorage.clear();
               Get.to(() => const LoginScreen());
             } else {
               global.showSnackBar(Text("${result.errorMessage}"), false);

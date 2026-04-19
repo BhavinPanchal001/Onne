@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 import 'package:http/http.dart';
 import 'package:logging/logging.dart';
 import 'package:signalr_netcore/ihub_protocol.dart';
@@ -12,15 +11,18 @@ class SignalRService {
 
   late StreamSubscription<LogRecord> _logMessagesSub;
   Future<String> getAccessToken() async {
-    // Implement your logic to get the access token here
-    // For example, you might fetch it from secure storage or a user session
+    // The access token is the JWT issued by the accounts service on login
+    // and is kept in memory via `global.user` (and the secure-storage copy
+    // lives in `SecureTokenStorage`). Do NOT hard-code a token here.
     return "${global.user!.accessToken}";
-    // return "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyTmFtZSI6ImJoYXZpbjA3QGdtYWlsLmNvbSIsImFjY291bnRJZCI6IjQwNjEiLCJuYmYiOjE3MjA2Nzg4NjAsImV4cCI6MTc1MjIxNDg2MCwiaWF0IjoxNzIwNjc4ODYwfQ.tyy1-UjjmVuerSVfq8Rb4QZjd7U_uHpAEeq2c1i5VpM";
   }
 
   late Logger _logger;
   void _httpClientCreateCallback(Client httpClient) {
-    HttpOverrides.global = HttpOverrideCertificateVerificationInDev();
+    // No-op: previously installed a global `HttpOverrides` that accepted any
+    // TLS certificate via `badCertificateCallback => true`, which made every
+    // SignalR / HTTPS connection vulnerable to MITM. Certificate verification
+    // is now handled by the default platform implementation.
   }
 
   void _handleLogMessage(LogRecord msg) {
@@ -92,12 +94,5 @@ class SignalRService {
       await hubConnection!.stop();
       print('Connection stopped successfully');
     }
-  }
-}
-
-class HttpOverrideCertificateVerificationInDev extends HttpOverrides {
-  @override
-  HttpClient createHttpClient(SecurityContext? context) {
-    return super.createHttpClient(context)..badCertificateCallback = (X509Certificate cert, String host, int port) => true;
   }
 }

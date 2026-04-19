@@ -37,6 +37,7 @@ import 'package:onneai_app/screens/sign_up_screen.dart';
 import 'package:onneai_app/screens/sign_up_success_screen.dart';
 import 'package:onneai_app/utils/api_helper.dart';
 import 'package:onneai_app/utils/global.dart' as global;
+import 'package:onneai_app/utils/secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class LoginController extends GetxController {
@@ -367,6 +368,7 @@ class LoginController extends GetxController {
     global.sp!.remove("resetPasswordToken");
     global.sp!.remove("isFromInitialLink");
     global.sp!.remove("userPassword");
+    await SecureTokenStorage.clear();
     Get.to(() => const LoginScreen());
     // apiHelper.removeDeviceToken();
     // }
