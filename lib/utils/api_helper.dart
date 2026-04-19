@@ -45,9 +45,9 @@ class APIHelper {
 
   Future<dynamic> logIn(String userName, String password) async {
     try {
-      log("API Called => https://onniaccountsservicestage.azurewebsites.net/api/tokens/loginAsync:pass" +
-          userName +
-          password);
+      // Do NOT log `userName` or `password`. This call previously wrote the
+      // full credential pair into the device log on every login attempt.
+      log("API Called => POST /api/Tokens/LoginAsync");
       var response = await http.post(
         // Uri.parse("https://onniaccountsservicestage.azurewebsites.net/api/tokens/loginAsync"),
         Uri.parse("https://onniapi.azurewebsites.net/api/Tokens/LoginAsync"),
@@ -72,12 +72,8 @@ class APIHelper {
 
   Future<dynamic> resetPassword(String userName, String password, String token) async {
     try {
-      log("API Called => https://onniaccountsservicestage.azurewebsites.net/api/Accounts/ResetPasswordAsync" +
-          userName +
-          password +
-          token +
-          " " +
-          json.encode({"userName": userName, "newPassword": password, "authorizationCode": token}));
+      // Do NOT log `userName`, `password`, or the one-time reset token.
+      log("API Called => POST /api/Accounts/ResetPasswordAsync");
       var response = await http.post(
         // Uri.parse("https://onniaccountsservicestage.azurewebsites.net/api/Accounts/ResetPasswordAsync"),
         Uri.parse("https://onniapi.azurewebsites.net/api/Accounts/ResetPasswordAsync"),
@@ -183,6 +179,25 @@ class APIHelper {
 
   Future<dynamic> getInAppPurchaseDataForIos(bool isSandBox, String receiptData, String appleSecret) async {
     try {
+      // Guard against an unconfigured build. `global.appleSecret` is now fed
+      // by `--dart-define=APPLE_SHARED_SECRET=...`; if the build pipeline
+      // forgot to supply it, we would otherwise POST `"password": ""` to
+      // Apple and get a generic rejection that looks like a legitimate
+      // receipt failure. Fail loudly instead so QA notices at purchase time
+      // and the caller can surface a "Configuration error" message to the
+      // user instead of an opaque "Your subscription could not be verified".
+      if (appleSecret.isEmpty) {
+        log('getInAppPurchaseDataForIos: APPLE_SHARED_SECRET is not '
+            'configured. Rebuild with '
+            '--dart-define=APPLE_SHARED_SECRET=<value-from-app-store-connect> '
+            'before validating iOS receipts.');
+        return APIResult<InAppPurchaseResponseIOS>(
+          errorId: -1,
+          errorMessage: 'APPLE_SHARED_SECRET is not configured for this build.',
+          data: null,
+        );
+      }
+
       var response = await http.post(
           Uri.parse(isSandBox
               ? "https://sandbox.itunes.apple.com/verifyReceipt"
@@ -200,7 +215,7 @@ class APIHelper {
       }
       return getAPIResult(response, data);
     } catch (e) {
-      print('Exception - getNowInsights(): $e');
+      print('Exception - getInAppPurchaseDataForIos(): $e');
     }
   }
 

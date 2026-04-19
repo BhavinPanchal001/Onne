@@ -35,6 +35,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:simple_gradient_text/simple_gradient_text.dart';
 import 'package:onneai_app/utils/api_helper.dart';
+import 'package:onneai_app/utils/secure_storage.dart';
 
 import '../controllers/network_controller.dart';
 
@@ -408,6 +409,12 @@ saveUser(CurrentUser user) async {
   try {
     sp = await SharedPreferences.getInstance();
     await sp!.setString('currentUser', json.encode(user.toJson()));
+    // Mirror the access token to Keychain / Android Keystore so that
+    // `getApiHeaders` can read it without pulling the PII-heavy `currentUser`
+    // blob out of SharedPreferences.
+    if (user.accessToken != null && user.accessToken!.isNotEmpty) {
+      await SecureTokenStorage.setAccessToken(user.accessToken);
+    }
     // await analytics.setUserId(id: user.email);
   } catch (e) {
     print("Exception - global.dart - saveUser():$e");
@@ -864,7 +871,23 @@ void _openSubscriptionManagement() async {
   }
 }
 
-String appleSecret = "1e41798e2a7c4f25a7c04fddec09f6f4";
+// ---------------------------------------------------------------------------
+// SECURITY: Apple IAP "shared secret".
+//
+// This value is used by the App Store receipt-verification endpoint at
+// `buy.itunes.apple.com/verifyReceipt`. Apple explicitly says NOT to keep
+// this on the client because anyone who extracts the binary can forge
+// receipts. Receipt verification belongs on the server.
+//
+// Until the server-side verification endpoint ships, read the secret from a
+// compile-time `--dart-define=APPLE_SHARED_SECRET=...` instead of shipping
+// it in source. A committed value in git history must also be rotated.
+// ---------------------------------------------------------------------------
+const String _kAppleSharedSecret = String.fromEnvironment(
+  'APPLE_SHARED_SECRET',
+  defaultValue: '',
+);
+String appleSecret = _kAppleSharedSecret;
 
 final DateFormat formatterOnlyDate2 = DateFormat('MMM d,yyyy', 'en_US');
 
@@ -874,7 +897,7 @@ Future<Map<String, String>> getApiHeaders(bool authorizationRequired) async {
   Map<String, String> apiHeader = <String, String>{};
   Map<String, dynamic> deviceData = {};
   sp = await SharedPreferences.getInstance();
-  print("Sp Data  : " + sp!.getString("currentUser").toString());
+  // Do NOT log the full `currentUser` JSON — it includes the bearer token.
   if (Firebase.apps.isEmpty) {
     // await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   }
@@ -946,14 +969,26 @@ Future<Map<String, String>> getApiHeaders(bool authorizationRequired) async {
   }
   if (authorizationRequired) {
     sp = await SharedPreferences.getInstance();
-    if (sp!.getString("currentUser") != null) {
-      CurrentUser currentUser = CurrentUser.fromJson(json.decode(sp!.getString("currentUser")!));
-      print("Session token: ${currentUser.accessToken}");
-      apiHeader.addAll({"Authorization": "Bearer ${currentUser.accessToken}"});
-      // apiHeader.addAll({"Authorization": "r:4b46942eba4780f1a6929df89e434471|onne"});
-      // apiHeader.addAll({"Authorization": "|onne"});
+    // Prefer the Keychain / Android Keystore copy; fall back to the legacy
+    // SharedPreferences `currentUser` JSON for sessions that were created
+    // before the secure-storage migration and opportunistically upgrade them.
+    String? token = await SecureTokenStorage.getAccessToken();
+    if ((token == null || token.isEmpty) && sp!.getString("currentUser") != null) {
+      try {
+        final CurrentUser currentUser = CurrentUser.fromJson(
+          json.decode(sp!.getString("currentUser")!),
+        );
+        token = currentUser.accessToken;
+        if (token != null && token.isNotEmpty) {
+          await SecureTokenStorage.setAccessToken(token);
+        }
+      } catch (e) {
+        // Corrupted `currentUser` entry — treat as logged out.
+      }
+    }
+    if (token != null && token.isNotEmpty) {
+      apiHeader.addAll({"Authorization": "Bearer $token"});
     } else {
-      print("Session token: onne");
       apiHeader.addAll({"Authorization": "onne"});
     }
   } else {
@@ -963,9 +998,7 @@ Future<Map<String, String>> getApiHeaders(bool authorizationRequired) async {
   //fcmToken = await FirebaseMessaging.instance.getToken();
   apiHeader.addAll({"Content-Type": "application/json"});
   apiHeader.addAll({"Accept": "application/json"});
-  // apiHeader.addAll({"Access-Control-Allow-Origin": "*"});
-  // apiHeader.addAll({"deviceinfo": json.encode(deviceData)});
-  print(apiHeader);
+  // Do NOT log `apiHeader` — it contains the bearer token.
   return apiHeader;
 }
 
